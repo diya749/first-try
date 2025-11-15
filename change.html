@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prep Hub</title>
+
+  <!-- ================= GLOBAL STYLES ================= -->
+  <style>
+    :root{
+      --bg:#f0f4f8; /* Lighter background for freshness */
+      --panel:#ffffff; 
+      --accent:#10b981; /* Teal/Green accent for focus/growth */
+      --accent-dark:#059669;
+      --muted:#6b7280; 
+      --card-border:#e2e8f0; /* Light grey border */
+      --primary-text: #1f2937;
+      
+      --wb-bg:#071227; --wb-muted:#9fb5d6; --wb-accent:#4f46e5;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:var(--primary-text);}
+    
+    /* Header with Prep Hub theme */
+    header{
+      background: linear-gradient(90deg, #3b82f6, var(--accent));
+      color:#fff;
+      padding: 18px 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    header h1{margin:0;font-size:24px; font-weight: 800;}
+    
+    /* Navigation styling */
+    nav{display:flex;gap:4px;justify-content:center;background:#1f2937;padding:8px;flex-wrap:wrap; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);}
+    nav button{background:transparent;border:0;color:#e5e7eb;padding:8px 12px;border-radius:6px;cursor:pointer; transition: all 0.2s;}
+    nav button:hover{background:rgba(255,255,255,0.1);}
+    nav button.active{
+      background:var(--accent);
+      color:#fff;
+      box-shadow:0 3px 8px rgba(16, 185, 129, 0.4);
+      font-weight: 600;
+    }
+    
+    main{max-width:1100px;margin:30px auto;padding:0 16px}
+    section{display:none;background:var(--panel);border:1px solid var(--card-border);border-radius:12px;padding:20px;margin-bottom:24px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);}
+    section.active{display:block}
+    label{display:block;font-weight:600;margin-top:10px;color:var(--primary-text)}
+    input[type=text], input[type=number], textarea, select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:6px;font-size:14px;background:#fff; transition: border-color 0.2s;}
+    input[type=text]:focus, input[type=number]:focus, textarea:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+    textarea{resize:vertical;min-height:70px}
+    .row{display:grid;grid-template-columns:1fr 350px;gap:20px}
+    @media(max-width:920px){ .row{grid-template-columns:1fr} }
+    .card{background:var(--panel);padding:15px;border-radius:10px;border:1px solid var(--card-border);margin-bottom:12px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);}
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px;color:var(--muted)}
+    
+    /* Button styling */
+    .btn{background:var(--accent);color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer; font-weight: 600; transition: background 0.2s, transform 0.1s;}
+    .btn:hover{background:var(--accent-dark); transform: translateY(-1px);}
+    .btn.ghost{background:#fff;color:var(--muted);border:1px solid #e6e9ef;}
+    .btn.ghost:hover{background:#f8fafc; color:var(--primary-text);}
+    
+    .flex{display:flex;gap:10px;align-items:center}
+    .list-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+    footer{max-width:1100px;margin:0 auto 24px auto;text-align:center;color:var(--muted);font-size:13px;padding:6px}
+    .disabled-overlay{ position: absolute; inset:0; background:rgba(255,255,255,0.7); display:flex; align-items:center; justify-content:center; font-weight:700; color:#334155; border-radius:12px; }
+
+    /* Dashboard styles */
+    #dashboard-reminders ul { list-style: none; padding-left: 0; }
+    #dashboard-reminders li { margin-bottom: 6px; padding: 6px 10px; border-bottom: 1px dashed #e6e9ef; background: #f9fbfd; border-radius: 4px; }
+    #dashboard-reminders li:last-child { border-bottom: none; }
+    .dashboard-card { border: 1px solid var(--card-border); padding: 15px; border-radius: 10px; margin-top: 15px; background: var(--panel); }
+
+    /* Connections/Chat Styles */
+    .connection-list-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+    @media(max-width:700px){ .connection-list-grid { grid-template-columns: 1fr; } }
+    .request-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
+    .request-actions button { margin-left: 6px; padding: 6px 10px; font-size: 13px; }
+    #chat-area { height: 350px; background: #f9fafb; border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; overflow-y: auto; margin-top: 10px; display: flex; flex-direction: column; }
+    .chat-message { margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; max-width: 75%; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .chat-message.self { background: var(--accent); color: white; margin-left: auto; border-bottom-right-radius: 2px; }
+    .chat-message.other { background: #e0f2fe; color: var(--primary-text); border-bottom-left-radius: 2px; }
+    .chat-input-area { display: flex; gap: 8px; margin-top: 10px; }
+    .buddy-item { padding: 10px; cursor: pointer; border-radius: 8px; transition: background 0.15s; }
+    .buddy-item:hover { background: #f3f4f6; }
+    .buddy-item.active { background: #e6f7f1; border: 1px solid var(--accent); }
+    .buddy-item strong { color: var(--accent-dark); }
+  </style>
+
+  <!-- ================= WHITEBOARD STYLES ================= -->
+  <style>
+    .wb-wrapper{ padding:12px; border-radius:10px; background:linear-gradient(180deg,var(--wb-bg),#071a2b); color:#ecf6ff; }
+    .wb-toolbar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+    .wb-panel{ background:rgba(255,255,255,0.02); padding:8px; border-radius:8px; font-size:13px; color:var(--wb-muted); display:flex; gap:6px; align-items:center; }
+    .wb-small{ padding:6px 8px; border-radius:8px; background:transparent; color:var(--wb-muted); border:1px solid rgba(255,255,255,0.03); cursor:pointer; }
+    .wb-small.wb-active{ outline:2px solid rgba(255,255,255,0.06); color:#fff; }
+    .wb-wrap{ border-radius:10px; overflow:hidden; position:relative; height:540px; background:#fff; box-shadow:0 8px 30px rgba(2,6,23,0.4); }
+    .wb-canvas{ width:100%; height:100%; display:block; touch-action:none; background:#fff; }
+    .wb-controls{ position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:8px; width:300px; max-width:40%; }
+    .wb-controls .wb-panel{ background:rgba(2,6,23,0.45); color:#fff; }
+    .wb-color{ width:28px; height:28px; border-radius:6px; cursor:pointer; border:1px solid rgba(0,0,0,0.12); display:inline-block; }
+    .wb-muted{ color:var(--wb-muted); font-size:13px; }
+    .room-link { background:#eef6ff; padding:6px 10px; border-radius:8px; border:1px solid #dceefb; font-size:13px; color:#064e9a; display:inline-block; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    @media (max-width:880px){ .wb-wrap{ height:420px; } .wb-controls{ left:8px; right:8px; bottom:12px; top:auto; flex-direction:row; width:auto; max-width:unset; } }
+  </style>
+
+  <!-- ================ QUIZ STYLES ================ -->
+  <style>
+    .quiz-controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+    .ai-panel { padding:10px; border-radius:8px; background:#f8fbff; border:1px solid #e2eefb; margin-bottom:12px; }
+    .timer-display { font-weight:700; font-size:18px; color:#d32f2f; }
+    .question-card { padding:12px; border-radius:8px; border:1px solid #eef3fb; background:#fff; margin-bottom:10px; }
+    .option { display:block; margin:8px 0; padding:8px; border-radius:8px; border:1px solid #eef3fb; cursor:pointer; }
+    .option.selected { background:#e6f0ff; border-color:#90caf9; }
+    .option.correct { background:#e6ffed; border-color:#66bb6a; }
+    .option.wrong { background:#ffe6e6; border-color:#ef9a9a; }
+  </style>
+</head>
+
+<body>
+  <header><div class="container"><h1>Prep Hub</h1></div></header>
+
+  <nav>
+    <button class="tab-btn active" data-tab="profile">Dashboard & Profile</button>
+    <button class="tab-btn" data-tab="browse">Browse Buddies</button>
+    <button class="tab-btn" data-tab="quiz">Quiz Builder</button>
+    <button class="tab-btn" data-tab="takequiz">Take Quiz</button>
+    <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+    <button class="tab-btn" data-tab="planner">Planner</button>
+    <button class="tab-btn" data-tab="groups">Groups</button>
+    <button class="tab-btn" data-tab="connections">Connections</button>
+    <button class="tab-btn" data-tab="whiteboard">Whiteboard</button>
+  </nav>
+
+  <main class="container" style="position:relative;">
+    <!-- PROFILE (must complete to enable other features) -->
+    <section id="profile" class="active">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="margin:0">Prep Hub Dashboard</h2>
+          <div class="small muted">Manage your profile and track upcoming tasks.</div>
+        </div>
+        <div><span class="small muted" id="profile-status">Profile incomplete</span></div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <!-- Dashboard Area - New Left Column Content (Quick Add removed) -->
+        <div>
+          <div class="dashboard-card">
+            <h3 style="margin:0; color: var(--accent-dark);">Upcoming Reminders</h3>
+            <div class="small muted">Your next steps toward success.</div>
+            <div id="dashboard-reminders" style="margin-top:10px">
+              <ul class="small muted"><li>Loading tasks...</li></ul>
+            </div>
+            <div style="margin-top: 15px;">
+              <button class="btn ghost small" onclick="setActiveTab('planner')">Go to Planner to Add Tasks</button>
+            </div>
+          </div>
+          
+          <!-- Removed Quick Add Reminder Card -->
+        </div>
+        
+        <!-- Profile Form Area - Existing Right Column Content -->
+        <div>
+          <h3 style="margin:0; color: var(--accent-dark);">Your Profile Details</h3>
+          <div class="small muted" style="margin-bottom: 12px;">Complete to find the best study partners.</div>
+
+          <label>Qualification</label>
+          <select id="profile-qualification">
+            <option value="">-- Select qualification --</option>
+            <option>Engineering</option><option>Medical</option><option>12th Pass</option>
+            <option>10th Pass</option><option>School Student</option><option>PhD Student</option>
+          </select>
+
+          <label>Study Timings (select multiples)</label>
+          <div style="border-radius:8px;border:1px solid #e6e9ef;padding:10px;background:#fff;max-height:180px;overflow:auto">
+            <label><input class="timing-check" type="checkbox" value="00 - 02"> 00 - 02</label>
+            <label><input class="timing-check" type="checkbox" value="02 - 04"> 02 - 04</label>
+            <label><input class="timing-check" type="checkbox" value="04 - 06"> 04 - 06</label>
+            <label><input class="timing-check" type="checkbox" value="06 - 08"> 06 - 08</label>
+            <label><input class="timing-check" type="checkbox" value="08 - 10"> 08 - 10</label>
+            <label><input class="timing-check" type="checkbox" value="10 - 12"> 10 - 12</label>
+            <label><input class="timing-check" type="checkbox" value="12 - 14"> 12 - 14</label>
+            <label><input class="timing-check" type="checkbox" value="14 - 16"> 14 - 16</label>
+            <label><input class="timing-check" type="checkbox" value="16 - 18"> 16 - 18</label>
+            <label><input class="timing-check" type="checkbox" value="18 - 20"> 18 - 20</label>
+            <label><input class="timing-check" type="checkbox" value="20 - 22"> 20 - 22</label>
+            <label><input class="timing-check" type="checkbox" value="22 - 24"> 22 - 24</label>
+          </div>
+
+          <label style="margin-top:12px">Bio</label>
+          <textarea id="profile-bio" placeholder="Short bio (what you study, goals...)"></textarea>
+
+          <label>Subjects</label>
+          <input id="profile-subjects" placeholder="e.g., Maths, Physics">
+
+          <label>Interests</label>
+          <input id="profile-interests" placeholder="e.g., Coding, Debates">
+
+          <label>Weak points</label>
+          <input id="profile-drawbacks" placeholder="Areas you want to improve">
+
+          <label>Gender</label>
+          <select id="profile-gender">
+            <option value="">-- Select --</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+
+          <label>Language Preference</label>
+          <select id="profile-language">
+            <option value="">-- Select language --</option>
+            <option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option>
+            <option>Telugu</option><option>Kannada</option><option>Gujarati</option><option>Bengali</option>
+          </select>
+
+          <label style="margin-top:10px">Preferred batch / timing (optional)</label>
+          <input id="profile-batch" placeholder="e.g., 2024-25">
+
+          <div style="margin-top:16px" class="flex">
+            <button class="btn" id="saveProfileBtn">Save Profile</button>
+            <button class="btn ghost" id="loadProfileBtn">Load Latest</button>
+          </div>
+
+          <div style="margin-top:14px" class="small muted">
+            Your Profile ID: <span id="profile-user-id" style="font-weight: 700;">(Save to generate)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BROWSE -->
+    <section id="browse">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <h2 style="margin:0">Browse Study Profiles</h2>
+            <div class="small muted">Filter by criteria to find potential study buddies.</div>
+          </div>
+          <div>
+            <button class="btn" id="applyFiltersBtn">Apply Filters</button>
+            <button class="btn ghost" id="clearFiltersBtn">Clear Filters</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="row">
+          <div>
+            <label>Filter by Gender</label>
+            <select id="filter-gender"><option value="">All</option><option>Male</option><option>Female</option><option>Other</option></select>
+
+            <label>Filter by Qualification</label>
+            <select id="filter-qualification"><option value="">All</option><option>Engineering</option><option>Medical</option><option>12th Pass</option><option>10th Pass</option><option>School Student</option><option>PhD Student</option></select>
+
+            <label>Filter by Timing</label>
+            <select id="filter-timing"><option value="">All</option><option>00 - 02</option><option>02 - 04</option><option>04 - 06</option><option>06 - 08</option><option>08 - 10</option><option>10 - 12</option><option>12 - 14</option><option>12 - 14</option><option>14 - 16</option><option>16 - 18</option><option>18 - 20</option><option>20 - 22</option><option>22 - 24</option></select>
+
+            <label>Filter by Language</label>
+            <select id="filter-language"><option value="">All</option><option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Gujarati</option><option>Bengali</option></select>
+          </div>
+
+          <div class="dashboard-card">
+            <h3 class="small muted" style="margin:0; color: var(--primary-text);">Recently Saved Profiles</h3>
+            <div id="profileListArea" class="small muted" style="margin-top: 8px;">No profiles yet.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <h3 style="margin:0 0 10px 0">Matching Results</h3>
+          <div id="browseResults" class="list-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ BUILDER -->
+    <section id="quiz">
+      <div class="card">
+        <h2 style="margin:0">Quiz Builder</h2>
+        <div class="small muted" style="margin-top:6px">Create questions, save quizzes with a timer (minutes)</div>
+
+        <label style="margin-top:12px">Quiz title</label>
+        <input id="quiz-title" placeholder="e.g., Algebra practice">
+
+        <label>Timer (minutes)</label>
+        <input id="quiz-timer" type="number" min="0" placeholder="0 = no timer (e.g., 10)">
+
+        <hr style="margin:12px 0">
+
+        <label>Question text</label><input id="qb-q" placeholder="Question">
+        <label>Option A</label><input id="qb-a">
+        <label>Option B</label><input id="qb-b">
+        <label>Option C</label><input id="qb-c">
+        <label>Option D</label><input id="qb-d">
+        <label>Correct option (A/B/C/D)</label><input id="qb-correct" placeholder="A">
+
+        <div style="margin-top:10px" class="flex">
+          <button class="btn" id="qb-add">Add Question</button>
+          <button class="btn ghost" id="qb-clear">Clear Current</button>
+          <button class="btn" id="qb-save" style="background:#f7931e">Save Quiz</button>
+        </div>
+
+        <h3 style="margin-top:12px">Working questions</h3>
+        <div id="qb-list" class="small muted">No questions yet</div>
+      </div>
+    </section>
+
+    <!-- TAKE QUIZ -->
+    <section id="takequiz">
+      <div class="card">
+        <h2 style="margin:0">Take Quiz</h2>
+        <div class="small muted" style="margin-top:6px">Select a saved quiz and start. Timer (if set) will run.</div>
+
+        <label style="margin-top:12px">Choose quiz</label>
+        <select id="take-quiz-select"><option value="">(none)</option></select>
+
+        <div style="margin-top:10px" class="flex">
+          <button class="btn" id="start-quiz-btn">Start</button>
+          <button class="btn ghost" id="stop-quiz-btn">Stop</button>
+          <div style="margin-left:auto;" class="small muted">Timer: <span id="quiz-timer-display">00:00</span></div>
+        </div>
+
+        <div id="take-quiz-area" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD -->
+    <section id="leaderboard">
+      <div class="card">
+        <h2 style="margin:0">Leaderboard</h2>
+        <div class="small muted" style="margin-top:6px">Recent attempts</div>
+        <div id="leaderboardArea" style="margin-top:10px" class="small muted">No scores yet.</div>
+      </div>
+    </section>
+
+    <!-- PLANNER -->
+    <section id="planner">
+      <div class="card">
+        <h2 style="margin:0">Planner</h2>
+        <label style="margin-top:10px">Task</label><input id="plan-task" placeholder="e.g. Revise chapters 1-3">
+        <label>Time / note</label><input id="plan-time" placeholder="e.g. Today 6pm">
+        <div style="margin-top:8px"><button class="btn" id="planner-add">Add</button></div>
+        <h3 style="margin-top:12px">Upcoming</h3>
+        <ul id="plannerList" class="small muted"></ul>
+      </div>
+    </section>
+
+    <!-- GROUPS -->
+    <section id="groups">
+      <div class="card">
+        <h2 style="margin:0">Groups</h2>
+        <div class="small muted" style="margin-top:6px">Create groups and add members by user ID</div>
+
+        <label style="margin-top:10px">Group name</label><input id="group-name" placeholder="e.g., Physics study group">
+        <label>Subject</label><input id="group-subject" placeholder="e.g., Physics">
+        <div style="margin-top:8px"><button class="btn" id="create-group-btn">Create Group</button></div>
+
+        <h3 style="margin-top:12px">Existing groups</h3>
+        <div id="groupListArea" class="small muted">No groups yet.</div>
+
+        <hr style="margin:12px 0">
+        <label>Add member to group index</label><input id="group-index" type="number" placeholder="0">
+        <label>User ID (UID...)</label><input id="group-user" placeholder="UID123456">
+        <div style="margin-top:8px"><button class="btn ghost" id="add-member-btn">Add member</button></div>
+      </div>
+    </section>
+    
+    <!-- CONNECTIONS & CHAT (UPDATED SECTION) -->
+    <section id="connections">
+      <div class="card">
+        <h2 style="margin:0">Connections & Chat</h2>
+        <div class="small muted" style="margin-top:6px">Manage requests and chat with connected study buddies.</div>
+
+        <div class="connection-list-grid" style="margin-top:15px;">
+          <!-- Left Column: Requests & Buddies -->
+          <div>
+            <h3 style="margin:0 0 10px 0; color: #f7931e;">Pending Requests</h3>
+            <div id="pendingRequestsArea" class="small muted" style="border-bottom: 1px solid #e6e9ef; padding-bottom: 12px; margin-bottom: 12px;">No pending requests.</div>
+            
+            <h3 style="margin:0 0 10px 0; color: var(--accent-dark);">Connected Buddies</h3>
+            <div id="connectedBuddiesArea" class="small muted">No connected buddies.</div>
+          </div>
+
+          <!-- Right Column: Simulated Chat -->
+          <div>
+            <h3 style="margin:0; color: var(--accent-dark);">Chat Window</h3>
+            <div id="chatBuddyName" class="small muted">Select a connected buddy to start chatting...</div>
+            <div id="chat-area">
+              <div class="muted" style="text-align:center; padding-top: 100px;">
+                Conversation history will appear here.
+                <br><br>
+                **NOTE: This chat is locally simulated and messages cannot be sent to another device.**
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input id="chat-input" type="text" placeholder="Type a message..." style="margin:0;">
+              <button class="btn" id="chat-send-btn" disabled>Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHITEBOARD -->
+    <section id="whiteboard">
+      <h2>Shared Whiteboard — draw & solve together</h2>
+
+      <div class="wb-wrapper card" style="position:relative;">
+        <div class="wb-toolbar" role="toolbar" aria-label="whiteboard controls">
+          <div class="wb-panel">
+            <label class="wb-muted">Tool</label>
+            <button id="wb_pen" class="wb-small wb-active">Pen</button>
+            <button id="wb_eraser" class="wb-small">Eraser</button>
+          </div>
+
+          <div class="wb-panel">
+            <label class="wb-muted">Color</label>
+            <div class="wb-color" data-color="#000000" style="background:#000;"></div>
+            <div class="wb-color" data-color="#d62828" style="background:#d62828;"></div>
+            <div class="wb-color" data-color="#f77f00" style="background:#f77f00;"></div>
+            <div class="wb-color" data-color="#2a9d8f" style="background:#2a9d8f;"></div>
+            <input id="wb_color_picker" type="color" style="height:34px;border-radius:6px;border:none;background:#fff"/>
+          </div>
+
+          <div class="wb-panel">
+            <label class="wb-muted">Size</label>
+            <input id="wb_size" type="range" min="1" max="40" value="4">
+          </div>
+
+          <div class="wb-panel" style="margin-left:auto;">
+            <button id="wb_clear" class="wb-small">Clear</button>
+            <button id="wb_undo" class="wb-small">Undo</button>
+            <button id="wb_save" class="wb-small">Download PNG</button>
+          </div>
+        </div>
+
+        <div class="wb-wrap" id="wb_wrap">
+          <canvas id="wb_canvas" class="wb-canvas" aria-label="drawing canvas"></canvas>
+
+          <div class="wb-controls" id="wb_ctrls">
+            <div class="wb-panel">
+              <div class="wb-muted">Room</div>
+              <div style="display:flex;gap:8px;margin-top:6px;">
+                <input id="wb_room" type="text" placeholder="room id (optional)" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);color:#fff">
+                <button id="wb_create_room" class="wb-small">Create Room</button>
+              </div>
+              <div style="margin-top:8px">Share link: <span id="wb_room_link" class="room-link"></span></div>
+            </div>
+
+            <div class="wb-panel">
+              <div class="wb-muted">Connection</div>
+              <div class="wb-muted">Status: <strong id="wb_status">offline</strong></div>
+              <div style="margin-top:8px">
+                <div class="hint">SDP flow: Create Offer → paste to peer → peer Create Answer → paste back → Accept Remote</div>
+                <textarea id="wb_sdp" style="width:240px;min-height:100px;border-radius:6px;padding:6px"></textarea>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button id="wb_offer" class="wb-small">Create Offer</button>
+                  <button id="wb_answer" class="wb-small">Create Answer</button>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button id="wb_accept" class="wb-small">Accept Remote</button>
+                  <button id="wb_copy" class="wb-small">Copy Local</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;" class="wb-muted">Tip: use the room link to open the same page on any device. For cross-device realtime you still need to exchange Offer/Answer (SDP) strings unless you add a signaling server.</div>
+
+        <!-- locked overlay (shown until profile saved) -->
+        <div id="wb_lock" class="disabled-overlay" style="display:none">Complete your profile to use whiteboard</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Prep Hub — Data stored locally in your browser.</footer>
+
+  <!-- ================== JAVASCRIPT (ALL FEATURES COMBINED) ================== -->
+  <script>
+  /*************** Utility storage helpers ***************/
+  function read(key){ try{ return JSON.parse(localStorage.getItem(key) || '[]'); } catch(e){ return []; } }
+  function write(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+  /*************** Tabs & gating until profile saved ***************/
+  const tabs = document.querySelectorAll('.tab-btn');
+  const sections = document.querySelectorAll('section');
+  function setActiveTab(tabName){
+    tabs.forEach(b=> b.classList.toggle('active', b.dataset.tab === tabName));
+    sections.forEach(s=> s.classList.toggle('active', s.id === tabName));
+  }
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const name = btn.dataset.tab;
+      // if profile not complete and tab isn't profile, block it
+      if(!isProfileComplete() && name !== 'profile'){
+        alert('Please complete and save your profile first.');
+        setActiveTab('profile');
+        return;
+      }
+      setActiveTab(name);
+      // refresh dynamic views
+      if(name === 'profile') renderPlanner();
+      if(name === 'browse') renderProfileList(), renderBrowseResults();
+      if(name === 'takequiz') loadSavedQuizzesIntoSelect();
+      if(name === 'leaderboard') renderLeaderboard();
+      if(name === 'groups') renderGroups();
+      if(name === 'planner') renderPlanner();
+      if(name === 'connections') renderConnections(); // Render connections lists
+    });
+  });
+
+  /*************** PROFILE MODULE ***************/
+  let currentUserProfile = null; // Store the currently active profile
+  function getActiveProfile(){
+    const profiles = read('sb_profiles');
+    if (profiles.length === 0) return null;
+    return profiles[profiles.length - 1];
+  }
+
+  function isProfileComplete(){
+    const profiles = read('sb_profiles');
+    const complete = profiles && profiles.length > 0;
+    if(complete) {
+        currentUserProfile = getActiveProfile();
+    }
+    return complete;
+  }
+  
+  function updateProfileDisplay(profile) {
+      // FIX: Added null check for safety during initialization
+      const idEl = document.getElementById('profile-user-id');
+      const statusEl = document.getElementById('profile-status');
+      
+      if (idEl) idEl.textContent = profile ? profile.id : '(Save to generate)';
+      if (statusEl) statusEl.textContent = profile ? 'Profile saved' : 'Profile incomplete';
+  }
+
+  document.getElementById('saveProfileBtn').addEventListener('click', ()=>{
+    const timings = Array.from(document.querySelectorAll('.timing-check')).filter(c=>c.checked).map(c=>c.value);
+    
+    let profiles = read('sb_profiles');
+    let profile = currentUserProfile ? 
+        profiles.find(p => p.id === currentUserProfile.id) : 
+        null;
+        
+    if (!profile) {
+        profile = { id: 'UID'+Math.floor(100000+Math.random()*900000), created: new Date().toISOString() };
+        profiles.push(profile);
+    }
+        
+    // Update profile data
+    profile.qualification = document.getElementById('profile-qualification').value;
+    profile.timings = timings;
+    profile.bio = document.getElementById('profile-bio').value.trim();
+    profile.gender = document.getElementById('profile-gender').value;
+    profile.subjects = document.getElementById('profile-subjects').value.trim();
+    profile.interests = document.getElementById('profile-interests').value.trim();
+    profile.drawbacks = document.getElementById('profile-drawbacks').value.trim();
+    profile.language = document.getElementById('profile-language').value;
+    profile.batch = document.getElementById('profile-batch').value.trim();
+
+    write('sb_profiles', profiles);
+    currentUserProfile = profile;
+    document.getElementById('saved-count').textContent = profiles.length;
+    alert('Profile saved. Your user id: ' + profile.id);
+    updateProfileDisplay(profile);
+    unlockFeaturesAfterProfile();
+    renderProfileList(); renderBrowseResults();
+  });
+
+  document.getElementById('loadProfileBtn').addEventListener('click', ()=>{
+    const profiles = read('sb_profiles');
+    if(!profiles.length){ alert('No saved profiles'); return; }
+    const p = profiles[profiles.length-1];
+    document.getElementById('profile-qualification').value = p.qualification || '';
+    document.querySelectorAll('.timing-check').forEach(c => c.checked = (p.timings||[]).includes(c.value));
+    document.getElementById('profile-bio').value = p.bio || '';
+    document.getElementById('profile-gender').value = p.gender || '';
+    document.getElementById('profile-subjects').value = p.subjects || '';
+    document.getElementById('profile-interests').value = p.interests || '';
+    document.getElementById('profile-drawbacks').value = p.drawbacks || '';
+    document.getElementById('profile-language').value = p.language || '';
+    document.getElementById('profile-batch').value = p.batch || '';
+    currentUserProfile = p; // Set the loaded profile as the current one
+    alert('Loaded last saved profile (UID: ' + p.id + ') into form.');
+    updateProfileDisplay(p);
+  });
+
+  function unlockFeaturesAfterProfile(){
+    // reveal / enable features that were locked
+    document.querySelectorAll('.tab-btn').forEach(b=>{
+      b.disabled = false;
+    });
+    // hide whiteboard lock if present
+    const lock = document.getElementById('wb_lock');
+    if(lock) lock.style.display = 'none';
+    renderPlanner(); // Refresh dashboard reminders after profile is saved
+  }
+
+  // Initial check (Handles the reported error location)
+  if(isProfileComplete()){
+    // This call is now safe thanks to the null checks inside updateProfileDisplay
+    updateProfileDisplay(currentUserProfile); 
+    document.getElementById('saved-count').textContent = read('sb_profiles').length;
+    unlockFeaturesAfterProfile();
+  } else {
+    // lock non-profile tabs visually by intercepting clicks (already handled in event)
+    // show whiteboard lock overlay
+    const lock = document.getElementById('wb_lock');
+    if(lock) lock.style.display = 'flex';
+  }
+
+  /*************** BROWSE & PROFILE LIST ***************/
+  function renderProfileList(){
+    const profiles = read('sb_profiles');
+    const area = document.getElementById('profileListArea');
+    if(!profiles.length){ area.innerHTML = '<div class="muted">No saved profiles yet.</div>'; return; }
+    area.innerHTML = profiles.slice().reverse().slice(0,6).map(p=>{
+      return `<div class="profile-card" style="padding: 0; margin-bottom: 8px;"><strong>${p.id}</strong><div class="small muted">Qual: ${p.qualification||'—'} • Lang: ${p.language||'—'}</div></div>`;
+    }).join('');
+  }
+  
+  // Helper to check connection status
+  function getConnectionStatus(targetId) {
+      if(!currentUserProfile) return 'Error';
+      const connections = read('sb_connections');
+      const userCon = connections.find(c => c.userId === currentUserProfile.id) || { sent: [], friends: [] };
+      
+      // Check if we sent them a request
+      if (userCon.sent.includes(targetId)) return 'Request Sent';
+      
+      // Check if they sent us a request (we are in their 'sent' list)
+      const targetCon = connections.find(c => c.userId === targetId);
+      if (targetCon && targetCon.sent.includes(currentUserProfile.id)) return 'Pending Request';
+      
+      // Check if already friends
+      if (userCon.friends.includes(targetId)) return 'Connected';
+
+      return 'Not Connected';
+  }
+
+  document.getElementById('applyFiltersBtn').addEventListener('click', renderBrowseResults);
+  document.getElementById('clearFiltersBtn').addEventListener('click', ()=> {
+    document.getElementById('filter-gender').value=''; document.getElementById('filter-qualification').value=''; document.getElementById('filter-timing').value=''; document.getElementById('filter-language').value=''; renderBrowseResults();
+  });
+
+  function renderBrowseResults(){
+    if(!currentUserProfile) {
+        document.getElementById('browseResults').innerHTML = '<div class="muted card">Please complete your profile first.</div>';
+        return;
+    }
+    const profiles = read('sb_profiles');
+    const fg = document.getElementById('filter-gender').value;
+    const fq = document.getElementById('filter-qualification').value;
+    const ft = document.getElementById('filter-timing').value;
+    const fl = document.getElementById('filter-language').value;
+    
+    // Filter out the current user's profile
+    const filteredProfiles = profiles.filter(p => p.id !== currentUserProfile.id).filter(p=>{
+      if(fg && p.gender !== fg) return false;
+      if(fq && p.qualification !== fq) return false;
+      if(fl && p.language !== fl) return false;
+      if(ft && (!Array.isArray(p.timings) || !p.timings.includes(ft))) return false;
+      return true;
+    });
+
+    const div = document.getElementById('browseResults');
+    if(!filteredProfiles.length){ div.innerHTML = '<div class="muted card">No matching profiles found.</div>'; return; }
+    div.innerHTML = filteredProfiles.map(p=>{
+      const status = getConnectionStatus(p.id);
+      let actionButton = '';
+      if (status === 'Not Connected') {
+          actionButton = `<button class="btn small" style="background: #3b82f6;" onclick="sendConnectionRequest('${p.id}')">Connect</button>`;
+      } else if (status === 'Request Sent') {
+          actionButton = `<button class="btn ghost small" disabled>Request Sent</button>`;
+      } else if (status === 'Connected') {
+          actionButton = `<button class="btn small" style="background:var(--accent);" disabled>Connected</button>`;
+      } else if (status === 'Pending Request') {
+          actionButton = `<button class="btn small" style="background:#f7931e; color: white;" onclick="setActiveTab('connections'); renderConnections()">Review Request</button>`;
+      }
+
+      return `
+        <div class="profile-card card">
+          <h3 style="margin:0; color: var(--accent-dark);">${p.id}</h3>
+          <div class="small muted">Qual: ${p.qualification||'—'} • Lang: ${p.language||'—'}</div>
+          <div style="margin-top:8px;">${p.bio.substring(0, 70) || 'No bio provided'}...</div>
+          <div style="margin-top:10px; display:flex; justify-content:flex-end;">${actionButton}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /*************** CONNECTIONS (NEW MODULE) ***************/
+  let currentChatBuddy = null;
+  
+  // Find or create connection entry for the current user
+  function getOrCreateUserConnections(connections) {
+      let userCon = connections.find(c => c.userId === currentUserProfile.id);
+      if (!userCon) {
+          userCon = { userId: currentUserProfile.id, sent: [], friends: [] };
+          connections.push(userCon);
+      }
+      return userCon;
+  }
+
+  // Action to send a request (updates our 'sent' list)
+  function sendConnectionRequest(targetId) {
+      if(!currentUserProfile) return alert('Save your profile first!');
+      const connections = read('sb_connections');
+      let userCon = getOrCreateUserConnections(connections);
+      
+      if (userCon.sent.includes(targetId) || userCon.friends.includes(targetId)) {
+          return alert('Request already sent or user is already connected.');
+      }
+      
+      if (getConnectionStatus(targetId) === 'Pending Request') {
+          return alert('This user has already sent you a request! Please accept or reject it in the Connections tab.');
+      }
+      
+      userCon.sent.push(targetId);
+      write('sb_connections', connections);
+      alert(`Connection request sent to ${targetId}. Note: This is simulated and only visible on your device.`);
+      renderBrowseResults(); // Update button status
+  }
+
+  function renderConnections() {
+      if(!currentUserProfile) return;
+      
+      const allProfiles = read('sb_profiles');
+      const connections = read('sb_connections');
+      const currentUserId = currentUserProfile.id;
+      
+      const userCon = getOrCreateUserConnections(connections);
+
+      // 1. Find pending requests (profiles who sent a request to us)
+      let pendingRequests = [];
+      let connectedBuddies = [];
+
+      allProfiles.forEach(p => {
+          if (p.id === currentUserId) return;
+          const targetCon = connections.find(c => c.userId === p.id);
+          
+          const isPendingForUs = targetCon && targetCon.sent.includes(currentUserId);
+          const isFriend = userCon.friends.includes(p.id);
+          
+          if (isPendingForUs && !isFriend) {
+              pendingRequests.push(p);
+          }
+          if (isFriend) {
+              connectedBuddies.push(p);
+          }
+      });
+      
+      // Render Pending Requests
+      const pendingArea = document.getElementById('pendingRequestsArea');
+      if (pendingRequests.length === 0) {
+          pendingArea.innerHTML = '<div class="muted">No pending requests.</div>';
+      } else {
+          pendingArea.innerHTML = pendingRequests.map(p => `
+              <div class="request-item">
+                  <strong>${p.id}</strong>
+                  <div class="request-actions">
+                      <button class="btn small" style="background:#059669;" onclick="handleConnectionResponse('${p.id}', 'accept')">Accept</button>
+                      <button class="btn ghost small" onclick="handleConnectionResponse('${p.id}', 'reject')">Reject</button>
+                  </div>
+              </div>
+          `).join('');
+      }
+      
+      // Render Connected Buddies
+      const buddiesArea = document.getElementById('connectedBuddiesArea');
+      if (connectedBuddies.length === 0) {
+          buddiesArea.innerHTML = '<div class="muted">No connected buddies yet.</div>';
+          if (currentChatBuddy) startChat(null); // Clear chat if buddy list is empty
+      } else {
+          buddiesArea.innerHTML = connectedBuddies.map(p => `
+              <div class="buddy-item small ${currentChatBuddy === p.id ? 'active' : ''}" onclick="startChat('${p.id}')">
+                  <strong>${p.id}</strong> <span class="muted" style="float:right">Chat</span>
+              </div>
+          `).join('');
+      }
+      renderChat(); // Ensure chat content is refreshed
+  }
+
+  function handleConnectionResponse(targetId, action) {
+      if(!currentUserProfile) return;
+      const connections = read('sb_connections');
+      
+      let userCon = getOrCreateUserConnections(connections);
+      let targetCon = connections.find(c => c.userId === targetId);
+
+      if (!targetCon || !targetCon.sent.includes(currentUserProfile.id)) {
+          return alert('Error: Request not found or already handled.');
+      }
+      
+      // 1. Remove the pending request from the sender's (target's) "sent" list
+      targetCon.sent = targetCon.sent.filter(id => id !== currentUserProfile.id);
+      
+      if (action === 'accept') {
+          // 2. Add as friend on both sides
+          if (!userCon.friends.includes(targetId)) userCon.friends.push(targetId);
+          if (!targetCon.friends.includes(currentUserProfile.id)) targetCon.friends.push(currentUserProfile.id);
+          alert(`Accepted connection request from ${targetId}.`);
+      } else if (action === 'reject') {
+          alert(`Rejected connection request from ${targetId}.`);
+      }
+      
+      write('sb_connections', connections);
+      renderConnections();
+      renderBrowseResults(); // Update browse buttons if visible
+  }
+
+  /*************** CHAT (Simulated) ***************/
+  function startChat(buddyId) {
+      if (!buddyId) {
+          currentChatBuddy = null;
+          document.getElementById('chatBuddyName').textContent = 'Select a connected buddy to start chatting...';
+          document.getElementById('chat-send-btn').disabled = true;
+          document.getElementById('chat-input').placeholder = 'Select a buddy first.';
+      } else {
+          currentChatBuddy = buddyId;
+          document.getElementById('chatBuddyName').textContent = `Chatting with: ${buddyId}`;
+          document.getElementById('chat-send-btn').disabled = false;
+          document.getElementById('chat-input').placeholder = `Type message to ${buddyId}...`;
+      }
+      renderConnections(); // Refresh list to set active class
+      renderChat();
+  }
+
+  function renderChat() {
+      const chatArea = document.getElementById('chat-area');
+      
+      if (!currentChatBuddy) {
+          chatArea.innerHTML = `<div class="muted" style="text-align:center; padding-top: 100px;">
+            Conversation history will appear here.
+            <br><br>
+            **NOTE: This chat is locally simulated and messages cannot be sent to another device.**
+          </div>`;
+          return;
+      }
+      
+      const keyParts = [currentUserProfile.id, currentChatBuddy].sort();
+      const chatKey = `sb_chat_${keyParts[0]}_${keyParts[1]}`;
+      
+      const chats = read(chatKey) || [];
+      chatArea.innerHTML = chats.map(msg => {
+          const isSelf = msg.sender === currentUserProfile.id;
+          const senderName = isSelf ? 'You' : currentChatBuddy;
+          return `
+              <div class="chat-message ${isSelf ? 'self' : 'other'}">
+                  <div class="small muted" style="font-weight:600; margin-bottom: 2px; color: ${isSelf ? 'white' : 'var(--primary-text)'};">${senderName}</div>
+                  <div>${msg.text}</div>
+              </div>
+          `;
+      }).join('');
+      
+      // Scroll to bottom
+      chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  document.getElementById('chat-send-btn').addEventListener('click', sendChatMessage);
+  document.getElementById('chat-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !document.getElementById('chat-send-btn').disabled) sendChatMessage();
+  });
+
+  function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      
+      if (!currentChatBuddy || !text) return;
+      
+      const keyParts = [currentUserProfile.id, currentChatBuddy].sort();
+      const chatKey = `sb_chat_${keyParts[0]}_${keyParts[1]}`;
+      let chats = read(chatKey) || [];
+      
+      const newMessage = {
+          sender: currentUserProfile.id,
+          text: text,
+          timestamp: new Date().toISOString()
+      };
+      
+      chats.push(newMessage);
+      write(chatKey, chats);
+      input.value = '';
+      
+      // No server, just re-render
+      renderChat();
+  }
+
+  /*************** GROUPS ***************/
+  document.getElementById('create-group-btn').addEventListener('click', ()=> {
+    const name = document.getElementById('group-name').value.trim();
+    const subject = document.getElementById('group-subject').value.trim();
+    if(!name || !subject) return alert('Provide group name and subject');
+    const groups = read('sb_groups');
+    groups.push({ name, subject, members: [], created: new Date().toISOString() });
+    write('sb_groups', groups);
+    document.getElementById('group-name').value=''; document.getElementById('group-subject').value='';
+    renderGroups();
+  });
+
+  function renderGroups(){
+    const groups = read('sb_groups');
+    const el = document.getElementById('groupListArea');
+    if(!groups.length){ el.innerHTML = '<div class="muted">No groups yet.</div>'; return; }
+    el.innerHTML = groups.map((g,i)=>`<div class="group-card card"><strong>${i}. ${g.name}</strong><div class="small muted">${g.subject}</div><div>Members: ${g.members.length?g.members.join(', '):'No members'}</div></div>`).join('');
+  }
+
+  document.getElementById('add-member-btn').addEventListener('click', ()=> {
+    const idx = parseInt(document.getElementById('group-index').value);
+    const user = document.getElementById('group-user').value.trim();
+    const groups = read('sb_groups');
+    if(Number.isNaN(idx) || !groups[idx]) return alert('Invalid group index');
+    if(!user) return alert('Enter user id');
+    if(groups[idx].members.includes(user)) return alert('User already in group');
+    const profiles = read('sb_profiles');
+    if(!profiles.find(p=>p.id===user)){
+      if(!confirm('User ID not found among saved profiles. Add anyway?')) return;
+    }
+    groups[idx].members.push(user);
+    write('sb_groups', groups);
+    document.getElementById('group-index').value=''; document.getElementById('group-user').value='';
+    renderGroups();
+  });
+
+  /*************** PLANNER (Modified to also render Dashboard) ***************/
+  function addPlannerItem(task, time, taskInputId, timeInputId) {
+    if(!task) return alert('Enter task');
+    const tasks = read('sb_planner');
+    tasks.push({task,time,created:new Date().toISOString()});
+    write('sb_planner', tasks);
+    if (taskInputId && document.getElementById(taskInputId)) document.getElementById(taskInputId).value='';
+    if (timeInputId && document.getElementById(timeInputId)) document.getElementById(timeInputId).value='';
+    renderPlanner();
+  }
+
+  // Original planner tab add button
+  document.getElementById('planner-add').addEventListener('click', ()=>{
+    const task = document.getElementById('plan-task').value.trim();
+    const time = document.getElementById('plan-time').value.trim();
+    addPlannerItem(task, time, 'plan-task', 'plan-time');
+  });
+
+  // Removed Dashboard quick-add button listener (as the button was removed from HTML)
+
+  function renderPlanner(){
+    const tasks = read('sb_planner');
+    
+    // 1. Planner Tab List
+    const plannerUl = document.getElementById('plannerList');
+    if(plannerUl){
+      if(!tasks.length){ plannerUl.innerHTML = '<li class="muted">No tasks</li>'; }
+      else { plannerUl.innerHTML = tasks.map(t=>`<li>${t.task} - ${t.time || '—'}</li>`).join(''); }
+    }
+
+    // 2. Dashboard Reminders List
+    const dashboardDiv = document.getElementById('dashboard-reminders');
+    if(dashboardDiv){
+      if(!tasks.length){ dashboardDiv.innerHTML = '<ul class="small muted"><li>No upcoming tasks.</li></ul>'; }
+      else {
+        dashboardDiv.innerHTML = '<ul class="small muted">' + tasks.slice().reverse().slice(0, 5).map(t=>`
+          <li><strong>${t.task}</strong> <span style="float:right;">${t.time || '—'}</span></li>
+        `).join('') + '</ul>';
+      }
+    }
+  }
+
+  /*************** QUIZ BUILDER & TAKE QUIZ (simple local) ***************/
+  let workingQs = [];
+  document.getElementById('qb-add').addEventListener('click', ()=>{
+    const q = document.getElementById('qb-q').value.trim();
+    const a = document.getElementById('qb-a').value.trim();
+    const b = document.getElementById('qb-b').value.trim();
+    const c = document.getElementById('qb-c').value.trim();
+    const d = document.getElementById('qb-d').value.trim();
+    const correct = (document.getElementById('qb-correct').value||'').trim().toUpperCase();
+    if(!q || !a || !b || !c || !d || !['A','B','C','D'].includes(correct)) return alert('Complete question & set correct option (A/B/C/D)');
+    workingQs.push({q,a,b,c,d,correct});
+    document.getElementById('qb-q').value=''; document.getElementById('qb-a').value=''; document.getElementById('qb-b').value=''; document.getElementById('qb-c').value=''; document.getElementById('qb-d').value=''; document.getElementById('qb-correct').value='';
+    renderWorkingQs();
+  });
+
+  document.getElementById('qb-clear').addEventListener('click', ()=> { workingQs=[]; renderWorkingQs(); });
+  function renderWorkingQs(){ document.getElementById('qb-list').innerHTML = workingQs.length? workingQs.map((qq,i)=>`<div class="small">${i+1}. ${qq.q} <span class="muted">(${qq.correct})</span></div>`).join('') : '<div class="muted">No questions yet</div>'; }
+
+  document.getElementById('qb-save').addEventListener('click', ()=>{
+    if(!workingQs.length) return alert('Add questions first');
+    const title = document.getElementById('quiz-title').value.trim() || ('Quiz '+ (new Date()).toLocaleString());
+    const timer = parseInt(document.getElementById('quiz-timer').value) || 0;
+    const quizzes = read('sb_quizzes');
+    quizzes.push({ id:'Q'+Date.now(), title, timer, questions: workingQs.slice(), created: new Date().toISOString() });
+    write('sb_quizzes', quizzes);
+    workingQs = []; renderWorkingQs(); loadSavedQuizzesIntoSelect();
+    alert('Quiz saved locally.');
+  });
+
+  function loadSavedQuizzesIntoSelect(){
+    const sel = document.getElementById('take-quiz-select');
+    sel.innerHTML = '<option value="">(none)</option>';
+    const quizzes = read('sb_quizzes');
+    quizzes.forEach((q, idx)=> {
+      const opt = document.createElement('option'); opt.value = idx; opt.textContent = `${q.title} (${q.questions.length} q, ${q.timer || 0} min)`;
+      sel.appendChild(opt);
+    });
+  }
+
+  // take quiz
+  let runningQuizInterval = null;
+  document.getElementById('start-quiz-btn').addEventListener('click', ()=> {
+    const sel = document.getElementById('take-quiz-select').value;
+    if(sel === '') return alert('Select a saved quiz');
+    const quizzes = read('sb_quizzes');
+    const quiz = quizzes[Number(sel)];
+    if(!quiz) return alert('Quiz not found');
+    startQuiz(quiz);
+  });
+
+  function startQuiz(quiz){
+    const area = document.getElementById('take-quiz-area');
+    area.innerHTML = '';
+    const timerDisplay = document.getElementById('quiz-timer-display');
+    let remaining = (quiz.timer || 0) * 60;
+    timerDisplay.textContent = remaining > 0 ? formatTime(remaining) : '00:00';
+    if(remaining > 0){
+      runningQuizInterval && clearInterval(runningQuizInterval);
+      runningQuizInterval = setInterval(()=> {
+        remaining--; timerDisplay.textContent = formatTime(remaining);
+        if(remaining <= 0){ clearInterval(runningQuizInterval); alert('Quiz time up'); submitQuizAttempt(quiz, []); }
+      }, 1000);
+    }
+    // render first question set
+    // for simplicity present all MCQs with radio buttons and allow submit
+    const form = document.createElement('div');
+    quiz.questions.forEach((q,i)=>{
+      const qb = document.createElement('div'); qb.className='question-card';
+      qb.innerHTML = `<div style="font-weight:700">${i+1}. ${q.q}</div>`;
+      ['a','b','c','d'].forEach((key, idx)=>{
+        const id = `q_${i}_${key}`;
+        const label = document.createElement('label'); label.style.display='block'; label.style.marginTop='6px';
+        label.innerHTML = `<input type="radio" name="ans_${i}" value="${key}"> ${q[key]}`;
+        qb.appendChild(label);
+      });
+      form.appendChild(qb);
+    });
+    const submit = document.createElement('button'); submit.className='btn'; submit.textContent='Submit'; submit.style.marginTop='8px';
+    form.appendChild(submit);
+    area.appendChild(form);
+    submit.addEventListener('click', ()=> {
+      // grade
+      const answers = [];
+      let correct = 0;
+      quiz.questions.forEach((q,i)=>{
+        const sel = form.querySelector(`input[name="ans_${i}"]:checked`);
+        const got = sel ? sel.value.toUpperCase() : null;
+        if(got === q.correct) correct++;
+        answers.push({ got, correct: q.correct });
+      });
+      submitQuizAttempt(quiz, answers, correct);
+      clearInterval(runningQuizInterval);
+      document.getElementById('quiz-timer-display').textContent = '00:00';
+    });
+  }
+
+  function submitQuizAttempt(quiz, answers, correctCount){
+    // save score to leaderboard
+    const leaderboard = read('sb_leaderboard');
+    const profiles = read('sb_profiles');
+    const user = (profiles.length>0) ? (profiles[profiles.length-1].id) : 'Guest';
+    leaderboard.push({ user, quizTitle: quiz.title, score: correctCount || 0, total: quiz.questions.length, time: new Date().toISOString() });
+    write('sb_leaderboard', leaderboard);
+    renderLeaderboard();
+    alert(`You scored ${correctCount || 0} / ${quiz.questions.length}`);
+    document.getElementById('take-quiz-area').innerHTML = '';
+  }
+
+  function stopQuiz(){
+    clearInterval(runningQuizInterval);
+    runningQuizInterval = null;
+    document.getElementById('quiz-timer-display').textContent = '00:00';
+    document.getElementById('take-quiz-area').innerHTML = '';
+  }
+  document.getElementById('stop-quiz-btn').addEventListener('click', stopQuiz);
+
+  function formatTime(s){ const m = Math.floor(s/60); const sec = s%60; return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
+
+  function renderLeaderboard(){
+    const lb = read('sb_leaderboard');
+    const el = document.getElementById('leaderboardArea');
+    if(!lb.length){ el.innerHTML = '<div class="muted">No scores yet.</div>'; return; }
+    el.innerHTML = lb.slice().reverse().map(r=>`<div class="card small"><strong>${r.user}</strong> — ${r.score}/${r.total} — <span class="muted">${new Date(r.time).toLocaleString()}</span><div class="small muted">${r.quizTitle}</div></div>`).join('');
+  }
+
+  /*************** WHITEBOARD — client-only P2P + BroadcastChannel sync ***************/
+  (function Whiteboard(){
+    const canvas = document.getElementById('wb_canvas');
+    const wrap = document.getElementById('wb_wrap');
+    const penBtn = document.getElementById('wb_pen');
+    const eraserBtn = document.getElementById('wb_eraser');
+    const colorEls = document.querySelectorAll('.wb-color');
+    const colorPicker = document.getElementById('wb_color_picker');
+    const sizeEl = document.getElementById('wb_size');
+    const clearBtn = document.getElementById('wb_clear');
+    const undoBtn = document.getElementById('wb_undo');
+    const saveBtn = document.getElementById('wb_save');
+    const statusSpan = document.getElementById('wb_status');
+    const sdpBox = document.getElementById('wb_sdp');
+    const offerBtn = document.getElementById('wb_offer');
+    const answerBtn = document.getElementById('wb_answer');
+    const acceptBtn = document.getElementById('wb_accept');
+    const copyBtn = document.getElementById('wb_copy');
+    const createRoomBtn = document.getElementById('wb_create_room');
+    const roomInput = document.getElementById('wb_room');
+    const roomLinkSpan = document.getElementById('wb_room_link');
+
+    let ctx = canvas.getContext('2d');
+    let devicePixelRatioVal = window.devicePixelRatio || 1;
+
+    function resizeCanvas(){
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      const tmp = document.createElement('canvas');
+      tmp.width = canvas.width; tmp.height = canvas.height;
+      
+      // Check if temporary context exists before drawing, just in case of race conditions
+      const tmpCtx = tmp.getContext('2d');
+      if (tmpCtx) {
+          tmpCtx.drawImage(canvas,0,0);
+      }
+      
+      canvas.width = Math.max(1, Math.floor(w * devicePixelRatioVal));
+      canvas.height = Math.max(1, Math.floor(h * devicePixelRatioVal));
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      
+      ctx = canvas.getContext('2d'); 
+      ctx.setTransform(devicePixelRatioVal,0,0,devicePixelRatioVal,0,0);
+      
+      // FIX: Ensure canvas is initially white/cleared upon resize/initialization
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (tmpCtx) {
+          ctx.drawImage(tmp, 0, 0, tmp.width/devicePixelRatioVal || w, tmp.height/devicePixelRatioVal || h);
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let drawing=false, currentStroke=null;
+    let isEraser=false, color='#000000', size=4;
+    const strokes = [];
+
+    sizeEl && sizeEl.addEventListener('input', ()=> size = +sizeEl.value);
+    colorPicker && colorPicker.addEventListener('input', ()=> color = colorPicker.value);
+    penBtn && penBtn.addEventListener('click', ()=> { isEraser=false; penBtn.classList.add('wb-active'); eraserBtn.classList.remove('wb-active'); });
+    eraserBtn && eraserBtn.addEventListener('click', ()=> { isEraser=true; eraserBtn.classList.add('wb-active'); penBtn.classList.remove('wb-active'); });
+    colorEls.forEach(c => c.addEventListener('click', ()=> { color = c.dataset.color; colorEls.forEach(x=>x.style.outline=''); c.style.outline='3px solid rgba(0,0,0,0.12)'; }));
+
+    function clearCanvas(){ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+
+    function drawStroke(s){
+      if(!s || !s.points || s.points.length===0) return;
+      ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle = s.color; ctx.lineWidth = s.size;
+      ctx.beginPath(); ctx.moveTo(s.points[0].x, s.points[0].y);
+      for(let i=1;i<s.points.length;i++) ctx.lineTo(s.points[i].x, s.points[i].y);
+      ctx.stroke();
+    }
+
+    function redrawAll(){ clearCanvas(); strokes.forEach(drawStroke); }
+
+    // pointer handling
+    function getPos(e){
+      const r = canvas.getBoundingClientRect();
+      const clientX = (e.clientX !== undefined) ? e.clientX : (e.touches && e.touches[0] && e.touches[0].clientX);
+      const clientY = (e.clientY !== undefined) ? e.clientY : (e.touches && e.touches[0] && e.touches[0].clientY);
+      return { x: clientX - r.left, y: clientY - r.top };
+    }
+
+    canvas.addEventListener('pointerdown', e=>{
+      canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      const p = getPos(e);
+      currentStroke = { color: isEraser? '#fff' : color, size: isEraser? size*1.6 : size, points: [p], clientId: myClientId(), ts: Date.now() };
+      drawStroke(currentStroke);
+    });
+
+    canvas.addEventListener('pointermove', e=>{
+      if(!drawing || !currentStroke) return;
+      const p = getPos(e);
+      const last = currentStroke.points[currentStroke.points.length-1];
+      if(!last || Math.hypot(p.x-last.x, p.y-last.y) > 0.5){
+        currentStroke.points.push(p);
+        drawStroke(currentStroke);
+      }
+    });
+
+    document.addEventListener('pointerup', ()=>{
+      if(!drawing) return;
+      drawing = false;
+      if(currentStroke){
+        strokes.push(currentStroke);
+        broadcast({ type:'stroke', stroke: currentStroke });
+        saveRoomStrokes();
+        currentStroke = null;
+      }
+    });
+
+    clearBtn.addEventListener('click', ()=> {
+      strokes.length = 0; redrawAll(); broadcast({ type:'clear' }); saveRoomStrokes();
+    });
+    undoBtn.addEventListener('click', ()=> {
+      strokes.pop(); redrawAll(); broadcast({ type:'undo' }); saveRoomStrokes();
+    });
+    saveBtn.addEventListener('click', ()=> {
+      const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = 'whiteboard.png'; a.click();
+    });
+
+    // per-room persistence
+    let currentRoom = 'global';
+    function roomKey(r){ return 'wb_room_' + (r || 'global'); }
+    function saveRoomStrokes(){ try{ localStorage.setItem(roomKey(currentRoom), JSON.stringify(strokes)); }catch(e){} }
+    function loadRoomStrokes(){ try{ const raw = localStorage.getItem(roomKey(currentRoom)); if(raw){ const arr = JSON.parse(raw); strokes.length = 0; arr.forEach(s=>strokes.push(s)); redrawAll(); } }catch(e){} }
+
+    // presence and messaging: BroadcastChannel for same-origin tabs + DataChannel for P2P
+    let bc = null;
+    try{ bc = new BroadcastChannel('wb_channel_v1'); bc.onmessage = ev => {
+      const m = ev.data; if(!m) return;
+      if(m.room && m.room !== currentRoom) return;
+      if(m.type === 'stroke'){ strokes.push(m.stroke); drawStroke(m.stroke); saveRoomStrokes(); }
+      else if(m.type === 'clear'){ strokes.length=0; redrawAll(); saveRoomStrokes(); }
+      else if(m.type === 'undo'){ strokes.pop(); redrawAll(); saveRoomStrokes(); }
+      else if(m.type === 'fullsync'){ if(Array.isArray(m.strokes)){ strokes.length=0; m.strokes.forEach(s=>strokes.push(s)); redrawAll(); saveRoomStrokes(); } }
+    }; } catch(e){ bc = null; }
+
+    function broadcast(msg){ if(bc) try{ bc.postMessage(Object.assign({ room: currentRoom }, msg)); } catch(e){}; if(dc && dc.readyState === 'open'){ try{ dc.send(JSON.stringify(msg)); }catch(e){} } }
+
+    // WebRTC P2P (manual SDP)
+    let pc = null, dc = null;
+    const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    function myClientId(){ let id = localStorage.getItem('wb_client_id'); if(!id){ id = 'c_' + Math.random().toString(36).slice(2,9); localStorage.setItem('wb_client_id', id); } return id; }
+
+    function setupDataChannel(channel){
+      dc = channel;
+      dc.onopen = ()=> {
+        statusSpan.textContent = 'connected';
+        // send presence + fullsync
+        try{ dc.send(JSON.stringify({ type:'presence', clientId: myClientId() })); }catch(e){}
+        try{ dc.send(JSON.stringify({ type:'fullsync', strokes })); }catch(e){}
+      };
+      dc.onmessage = ev => {
+        try{ const obj = JSON.parse(ev.data); handleRemote(obj); }catch(e){}
+      };
+      dc.onclose = ()=> statusSpan.textContent = 'offline';
+      dc.onerror = ()=> statusSpan.textContent = 'offline';
+    }
+
+    function handleRemote(obj){
+      if(!obj || !obj.type) return;
+      if(obj.type === 'stroke'){ strokes.push(obj.stroke); drawStroke(obj.stroke); saveRoomStrokes(); }
+      else if(obj.type === 'clear'){ strokes.length=0; redrawAll(); saveRoomStrokes(); }
+      else if(obj.type === 'undo'){ strokes.pop(); redrawAll(); saveRoomStrokes(); }
+      else if(obj.type === 'fullsync'){ if(Array.isArray(obj.strokes)){ strokes.length=0; obj.strokes.forEach(s=>strokes.push(s)); redrawAll(); saveRoomStrokes(); } }
+    }
+
+    async function makePeer(isInitiator){
+      pc = new RTCPeerConnection(ICE);
+      pc.onicecandidate = ()=>{}; pc.onconnectionstatechange = ()=> statusSpan.textContent = (pc.connectionState || 'offline');
+      if(!isInitiator) pc.ondatachannel = ev => setupDataChannel(ev.channel);
+      else { const ch = pc.createDataChannel('wb_channel'); setupDataChannel(ch); }
+      return pc;
+    }
+
+    function waitIce(pcInstance, timeout=2500){
+      return new Promise(resolve=>{
+        if(!pcInstance) return resolve();
+        if(pcInstance.iceGatheringState === 'complete') return resolve();
+        const to = setTimeout(()=> resolve(), timeout);
+        function check(){ if(pcInstance.iceGatheringState === 'complete'){ clearTimeout(to); pcInstance.removeEventListener('icegatheringstatechange', check); resolve(); } }
+        pcInstance.addEventListener('icegatheringstatechange', check);
+      });
+    }
+
+    // buttons
+    offerBtn.addEventListener('click', async ()=>{
+      pc && pc.close();
+      pc = await makePeer(true);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await waitIce(pc, 3000);
+      sdpBox.value = btoa(JSON.stringify(pc.localDescription));
+      alert('Offer created. Copy the Base64 from the textarea and send to peer.');
+    });
+
+    answerBtn.addEventListener('click', async ()=>{
+      const text = (sdpBox.value||'').trim();
+      if(!text) return alert('Paste remote Offer (base64) into the box first.');
+      try{
+        const remote = JSON.parse(atob(text));
+        pc && pc.close();
+        pc = await makePeer(false);
+        await pc.setRemoteDescription(remote);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await waitIce(pc, 3000);
+        sdpBox.value = btoa(JSON.stringify(pc.localDescription));
+        alert('Answer created. Copy the Base64 and send back to offerer.');
+      } catch(e){ alert('Invalid Offer'); console.error(e); }
+    });
+
+    acceptBtn.addEventListener('click', async ()=>{
+      const text = (sdpBox.value||'').trim();
+      if(!text) return alert('Paste remote Offer/Answer (base64) into the box then click Accept Remote');
+      try{
+        const remote = JSON.parse(atob(text));
+        if(!pc) pc = await makePeer(false);
+        await pc.setRemoteDescription(remote);
+        alert('Remote description accepted. Wait for DataChannel to open.');
+      } catch(e){ alert('Invalid SDP'); console.error(e); }
+    });
+
+    copyBtn.addEventListener('click', async ()=> {
+      if(!sdpBox.value) return alert('Generate an Offer or Answer first.');
+      try{ await navigator.clipboard.writeText(sdpBox.value); alert('Local SDP copied to clipboard'); }catch(e){ alert('Copy failed'); }
+    });
+
+    // Room link helpers
+    function getRoomFromHash(){ if(location.hash && location.hash.includes('room=')){ try{ return decodeURIComponent(location.hash.split('room=')[1]); }catch(e){ return 'global'; } } return null; }
+    currentRoom = getRoomFromHash() || localStorage.getItem('wb_last_room') || 'global';
+    roomInput.value = currentRoom;
+    updateRoomLink();
+    loadRoomStrokes();
+
+    createRoomBtn.addEventListener('click', ()=>{
+      const id = 'R'+Math.random().toString(36).slice(2,9);
+      currentRoom = id; roomInput.value = id; location.hash = 'room=' + encodeURIComponent(id); updateRoomLink(); loadRoomStrokes(); alert('Room created. Share the link with your peer.');
+    });
+
+    roomInput.addEventListener('keyup', (e)=> { if(e.key==='Enter'){ currentRoom = (roomInput.value||'global').trim() || 'global'; location.hash = 'room=' + encodeURIComponent(currentRoom); updateRoomLink(); loadRoomStrokes(); } });
+
+    function updateRoomLink(){ const url = location.origin + location.pathname + '#room=' + encodeURIComponent(currentRoom); roomLinkSpan.textContent = url; try{ roomLinkSpan.onclick = ()=> { navigator.clipboard.writeText(url); alert('Room link copied to clipboard.'); }; }catch(e){} localStorage.setItem('wb_last_room', currentRoom); }
+
+    // auto-sync: when DataChannel opens initiator sends fullsync; BroadcastChannel used for same-origin tabs
+    // already implemented in setupDataChannel and bc handler
+
+  })(); // end Whiteboard
+
+  /*************** Initialization ***************/
+  // load persisted counters / render initial lists
+  document.getElementById('saved-count').textContent = (read('sb_profiles')||[]).length;
+  renderProfileList(); renderBrowseResults(); renderPlanner(); renderGroups(); renderLeaderboard(); loadSavedQuizzesIntoSelect(); renderWorkingQs();
+
+  // expose some functions to console for debugging
+  window._SB = {
+    read, write, renderProfileList, renderBrowseResults, renderGroups, renderPlanner, renderLeaderboard
+  };
+  </script>
+</body>
+</html>
